@@ -1,6 +1,6 @@
 # 04. Hosting Coding, Playwright & AI Projects
 
-With 16GB DDR4 RAM, a 1TB SSD, and Debian 12 + XFCE running 24/7, your HP ProDesk 600 G3 Mini is an ideal always-on dev server for **Playwright automation**, **AI agents/workflows**, and **web apps**.
+With Debian + XFCE running 24/7, your home server is an ideal always-on dev machine for **Playwright automation**, **AI agents/workflows**, and **web apps**.
 
 ---
 
@@ -75,16 +75,16 @@ docker run -d \
 
 ---
 
-## 4. AI Projects on the i5-7500T (16GB RAM)
+## 4. AI Projects on a Home Server
 
-### What Fits Best on This Hardware?
-The Intel Core i5-7500T has **4 cores (no hyperthreading)** and **16GB DDR4 system RAM**, without a discrete NVIDIA GPU. Here is how to get the best performance for AI projects:
+### Choosing the Right Workload for Your Hardware
+Depending on whether your server is CPU-only or has a discrete GPU, here is how to get the best performance for AI projects:
 
-1. **Cloud LLM Agents, RAG Pipelines & Automation Bots (Sweet Spot)**
-   - Running Python/TypeScript AI agents (Gemini API, OpenAI API, Anthropic API, LangChain, CrewAI, Telegram/Discord bots, MCP servers) uses almost zero CPU and runs 24/7 with rock-solid reliability.
-   - Vector databases like **Qdrant**, **ChromaDB**, or **pgvector** (already running for Immich!) perform great on the 1TB SSD and 16GB RAM.
-2. **Small Local LLMs & Embeddings via Ollama (CPU Inference)**
-   - If you want 100% local models via [Ollama](https://ollama.com/), stick to **1B to 3B parameter quantized models** (or embedding models like `nomic-embed-text`):
+1. **Cloud LLM Agents, RAG Pipelines & Automation Bots (Great on Any Hardware)**
+   - Running Python/TypeScript AI agents (Gemini API, OpenAI API, Anthropic API, LangChain, CrewAI, Telegram/Discord bots, MCP servers) uses minimal CPU and runs 24/7 with rock-solid reliability.
+   - Vector databases like **Qdrant**, **ChromaDB**, or **pgvector** (already running for Immich!) perform great on a local SSD.
+2. **Local LLMs & Embeddings via Ollama**
+   - On CPU-only mini PCs (8–16 GB RAM), stick to **1B–3B parameter quantized models** and lightweight embedding models like `nomic-embed-text` so you don't saturate all cores during media playback. With a discrete GPU or 32 GB+ RAM, you can comfortably run larger 7B–14B+ models:
      ```bash
      curl -fsSL https://ollama.com/install.sh | sh
      ollama run llama3.2:3b

@@ -1,6 +1,6 @@
 # 03. Docker, Intel QuickSync & Media Stack (Jellyfin, Music, Photos)
 
-This guide covers setting up **Docker Engine**, enabling **Intel HD Graphics 630 QuickSync** hardware transcoding on the i5-7500T, and launching your media containers:
+This guide covers setting up **Docker Engine**, enabling **hardware-accelerated video transcoding** (Intel QuickSync / VA-API), and launching your media containers:
 - **Jellyfin** (Movies, TV Shows, & Optionally Music/Live TV)
 - **Navidrome** (Dedicated Spotify/Subsonic-like Music Server)
 - **Immich** (Self-hosted Google Photos replacement with local AI search & mobile auto-backup)
@@ -38,14 +38,11 @@ newgrp docker
 
 ---
 
-## 2. Intel Core i5-7500T (HD Graphics 630) QuickSync Setup
+## 2. Hardware Transcoding Setup (Intel QuickSync / VA-API)
 
-The Intel Core i5-7500T (7th Gen Kaby Lake) includes **Intel HD Graphics 630**, which has excellent hardware decoding/encoding support:
-- **H.264 (AVC)** 8-bit
-- **H.265 (HEVC)** 8-bit and **10-bit (Main10)**
-- **VP9** 8-bit and 10-bit decode
+Most modern Intel CPUs (6th Gen and newer, including Intel N100 and Core i-series) include an integrated GPU with **Intel QuickSync**, which offloads video decoding/encoding in Jellyfin and Immich from the CPU to the dedicated media engine—keeping CPU usage low during playback.
 
-Using QuickSync offloads video transcoding in Jellyfin and Immich from the 4 CPU cores to the dedicated GPU media engine, keeping CPU usage under 10%.
+*(If your server does not have an Intel iGPU, you can skip this section and remove the `/dev/dri` device mappings from `docker/docker-compose.yml`, or configure your AMD/NVIDIA GPU instead.)*
 
 ### Verify `/dev/dri` and Install VA-API Drivers on Host
 ```bash
@@ -63,7 +60,7 @@ You should see `/dev/dri/card0` and `/dev/dri/renderD128`, and `getent group ren
 
 ---
 
-## 3. Recommended Directory Layout on the 1TB SSD
+## 3. Recommended Directory Layout
 
 Create a clean, unified storage hierarchy under `/srv`:
 
@@ -90,7 +87,7 @@ sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 ```
 
 > [!TIP]
-> **Future Storage Expansion**: The HP ProDesk 600 G3 Mini has both an **M.2 NVMe slot** and a **2.5" SATA Drive Cage** (plus USB 3.1 ports). If your 1TB SSD fills up later, you can add a second SSD/HDD and mount it cleanly to `/srv/media`.
+> **Future Storage Expansion**: If your primary SSD fills up later, you can add a second internal drive or external USB 3.0+ drive and mount it cleanly to `/srv/media` or `/srv/photos`.
 
 ---
 
@@ -116,7 +113,7 @@ sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 2. **Enable Intel QuickSync Hardware Acceleration**:
    - Go to **Dashboard -> Playback -> Transcoding**.
    - Set **Hardware acceleration** to **Intel QuickSync (QSV)** (or **Video Acceleration API (VAAPI)** with `/dev/dri/renderD128`).
-   - Check hardware decoding boxes for: `H264`, `HEVC`, `MPEG2`, `VC1`, `VP8`, `VP9`, `HEVC 10bit`, `VP9 10bit` *(Leave AV1 unchecked, as 7th Gen Kaby Lake predates AV1 hardware decode)*.
+   - Check the hardware decoding boxes supported by your GPU (e.g., `H264`, `HEVC`, `MPEG2`, `VP8`, `VP9`, `HEVC 10bit`, `VP9 10bit`; check `AV1` only if your GPU supports hardware AV1 decode).
    - Enable **Hardware encoding** and **Enable Tone Mapping** (for 4K HDR to 1080p SDR playback).
    - Click **Save**.
 3. While playing a transcoded video, test GPU usage on the host via:
@@ -136,4 +133,4 @@ sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 1. Open `http://<SERVER_IP>:2283` and register your admin account.
 2. Install the **Immich Mobile App** (iOS / Android).
 3. Set the Server Endpoint URL to `http://<TAILSCALE_IP>:2283/api` (or local LAN IP) and enable automatic background camera roll backup.
-4. Immich's machine learning container will run locally on the i5-7500T to index faces and allow natural language CLIP search (e.g., *"dog on the beach at sunset"*).
+4. Immich's machine learning container will run locally on your server to index faces and allow natural language CLIP search (e.g., *"dog on the beach at sunset"*).

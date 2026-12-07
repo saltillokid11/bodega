@@ -2,7 +2,7 @@ name: homeserver-media
 
 services:
   # ============================================================================
-  # JELLYFIN - Movies, TV Shows, & Hardware Transcoding (Intel HD Graphics 630)
+  # JELLYFIN - Movies, TV Shows, & Hardware Transcoding (Intel QuickSync / VA-API)
   # Web UI: http://<server-ip>:8096
   # ============================================================================
   jellyfin:

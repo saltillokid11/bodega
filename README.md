@@ -1,80 +1,182 @@
-# Home Server Setup & Documentation (`HP ProDesk 600 G3 Mini`)
+<div align="center">
+  <img src="assets/bodega-logo.svg" alt="Bodega Home Server Logo" width="144" height="144" />
 
-Welcome to the central repository for configuring, maintaining, and documenting the home server.
+  <h1>Bodega</h1>
+
+  <p>
+    <strong>Your cozy, always-on home server — stocked with self-hosted media, photos, music, secure remote access, and a 24/7 dev &amp; AI workbench.</strong>
+  </p>
+
+  <p>
+    <em>Named after the Spanish word for a neighborhood corner store &amp; storeroom: everything you need, neatly shelved and ready whenever you want it.</em>
+  </p>
+
+  <p>
+    <a href="#whats-included">What's Included</a> •
+    <a href="#quick-start">Quick Start</a> •
+    <a href="#step-by-step-setup-guide">Setup Guide</a> •
+    <a href="#hardware-requirements">Hardware</a> •
+    <a href="#repository-structure">Repo Layout</a>
+  </p>
+</div>
 
 ---
 
-## Hardware Specifications
+## What's Included
 
-| Component | Specification | Notes |
+**Bodega** turns a low-power mini PC running **Debian 13 (Trixie)** into a private, zero-port-forwarding home server you can reach safely from anywhere.
+
+| Category | Tools & Services | What It Does |
 | :--- | :--- | :--- |
-| **Model** | HP ProDesk 600 G3 Mini Desktop | Ultra-compact form factor (1L PC), low idle power (~7-12W) |
-| **Processor** | Intel Core i5-7500T (Kaby Lake) | 4 Cores / 4 Threads, 2.70 GHz base (3.30 GHz boost), 35W TDP |
-| **Graphics** | Intel HD Graphics 630 | Supports hardware QuickSync (`i965` / `iHD`) for HEVC 10-bit & H.264 transcoding |
-| **Memory** | 16 GB DDR4 SODIMM | Ample for Debian + XFCE + Docker containers + Dev workloads |
-| **Storage** | 1 TB SSD | Fast boot, OS, Docker volumes, and primary media/photo cache |
-| **Pre-installed OS** | Windows 10 Pro | Replaced by **Debian 13 (Trixie) with XFCE** |
+| **OS & Desktop** | Debian 13 (Trixie) + XFCE | Stable Linux base with a lightweight GUI (run headless or connect remotely via XRDP) |
+| **Movies & TV** | [Jellyfin](https://jellyfin.org/) (`:8096`) | Self-hosted media streaming with Intel QuickSync hardware transcoding |
+| **Music** | [Navidrome](https://www.navidrome.org/) (`:4533`) | Fast, lightweight Subsonic-compatible music streaming server |
+| **Photos & Videos** | [Immich](https://immich.app/) (`:2283`) | Self-hosted Google Photos replacement with mobile auto-backup & local AI search |
+| **Remote Access** | [Tailscale](https://tailscale.com/) + Hardened OpenSSH | Encrypted WireGuard mesh VPN & key-only SSH — **no router port forwarding required** |
+| **Security** | UFW + Fail2Ban + Unattended Upgrades | LAN/Tailscale-only firewall, brute-force protection, and automatic security patches |
+| **Dev & AI Hub** | `uv`, `nvm`, Playwright, `systemd` | Always-on workbench for browser automation, AI agents, cron jobs, and side projects |
 
 ---
 
-## Core Goals
+## Quick Start
 
-1. **OS & Desktop Environment**: Clean Debian 13 (Trixie) installation with a lightweight XFCE desktop environment (on-demand GUI / headless capability).
-2. **Secure Anywhere-Access**:
-   - Hardened OpenSSH server (key-only authentication, root login disabled, password auth disabled).
-   - **Tailscale VPN** for zero-trust remote access from anywhere in the world without exposing ports on the home router.
-   - UFW Firewall & Fail2Ban intrusion prevention.
-3. **Media & Self-Hosted Stack (Docker)**:
-   - **Jellyfin**: Movies & TV shows with Intel HD 630 QuickSync hardware acceleration (`/dev/dri`).
-   - **Navidrome**: Lightweight, fast music streaming server (Subsonic-compatible).
-   - **Immich**: Self-hosted Google Photos replacement with AI facial/object recognition.
-4. **Development & Automation Hub**:
-   - Always-on environment for **Playwright** browser automation & scraping.
-   - Hosting and running **AI projects**, LLM API agents, cron jobs, and local web apps.
+Already have **Debian 13** installed with OpenSSH? Here is the fast path to get Bodega up and running:
+
+> [!IMPORTANT]
+> **Copy your SSH public key before running `bootstrap.sh`.**
+> The bootstrap script disables SSH password login and root login. It includes a safety check that aborts if `~/.ssh/authorized_keys` is missing, so you won't lock yourself out.
+
+### 1. Copy your SSH key from your laptop/workstation
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub <user>@<server-lan-ip>
+```
+Verify you can log in without a password (`ssh <user>@<server-lan-ip>`).
+
+### 2. Clone this repo on your server & run the bootstrap script
+```bash
+git clone https://github.com/saltillokid11/bodega.git
+cd bodega
+
+chmod +x scripts/bootstrap.sh
+# Optional: override LAN_SUBNET if your home router doesn't use 192.168.1.0/24
+LAN_SUBNET=192.168.1.0/24 ./scripts/bootstrap.sh
+```
+This installs base utilities, Intel VA-API drivers, Docker Engine + Compose, creates `/srv/{media,photos,docker}`, hardens OpenSSH, and configures UFW + Fail2Ban.
+
+> [!TIP]
+> Log out and back in (or run `newgrp docker`) after `bootstrap.sh` finishes so your user picks up the new `docker`, `video`, and `render` group memberships.
+
+### 3. Connect Tailscale for anywhere access
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+Follow the login link, then disable **Key Expiry** for the server in the [Tailscale Admin Console](https://login.tailscale.com/admin/machines).
+
+### 4. Configure and launch the Docker stack
+```bash
+cd docker
+cp .env.example .env
+```
+Check your user and GPU render group IDs:
+```bash
+id -u && id -g
+getent group render | cut -d: -f3
+```
+Edit `docker/.env` with your `PUID`, `PGID`, `RENDER_GID`, `TZ`, and a strong `DB_PASSWORD` for Immich, then start everything:
+```bash
+docker compose up -d
+```
+
+### 5. Open your services
+Once containers are healthy, visit them from your local network or over Tailscale:
+
+| Service | URL | Notes |
+| :--- | :--- | :--- |
+| **Jellyfin** | `http://<server-ip>:8096` | Enable Intel QuickSync (QSV/VAAPI) in *Dashboard → Playback → Transcoding* |
+| **Navidrome** | `http://<server-ip>:4533` | Drop music files into `/srv/media/music` |
+| **Immich** | `http://<server-ip>:2283` | Point the Immich mobile app at `http://<tailscale-ip>:2283/api` |
+
+---
+
+## Step-by-Step Setup Guide
+
+Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
+
+| Step | Guide | What You'll Configure |
+| :--- | :--- | :--- |
+| **01** | [OS Installation & BIOS Setup](docs/01-os-installation.md) | BIOS power-recovery settings, Debian 13 + XFCE install, disabling sleep, static LAN IP |
+| **02** | [SSH & Secure Remote Access](docs/02-ssh-and-remote-access.md) | Ed25519 SSH keys, `sshd` hardening, Tailscale VPN, UFW firewall, Fail2Ban |
+| **03** | [Docker, QuickSync & Media Stack](docs/03-docker-and-media.md) | Docker Engine, Intel HD Graphics GPU passthrough, `/srv` layout, Jellyfin/Navidrome/Immich |
+| **04** | [Dev, Playwright & AI Projects](docs/04-dev-and-ai-projects.md) | Remote-SSH workflow, Python (`uv`), Node.js (`nvm`), Playwright, Ollama/LLM agents, `systemd` services |
+| **05** | [Maintenance, Backups & Notes](docs/05-maintenance-and-notes.md) | Everyday Docker & hardware monitoring commands, thermal/SMART checks, backup strategy |
+
+<details>
+<summary><strong>Interactive Setup Checklist</strong> (click to expand)</summary>
+
+- [ ] **Phase 1: Hardware & BIOS Prep**
+  - [ ] Back up OEM Windows key if needed
+  - [ ] Enable Virtualization (`VT-x`/`VT-d`) and set **After Power Loss → Power On** in BIOS
+  - [ ] Flash the Debian 13 `amd64` Netinst ISO to USB (Ventoy, Rufus, or BalenaEtcher)
+- [ ] **Phase 2: OS Installation** ([`docs/01-os-installation.md`](docs/01-os-installation.md))
+  - [ ] Install Debian 13 with `XFCE`, `SSH server`, and `standard system utilities`
+  - [ ] Leave root password blank (enables `sudo` for your user), assign a static local IP, and mask sleep/suspend
+- [ ] **Phase 3: Security & Remote Access** ([`docs/02-ssh-and-remote-access.md`](docs/02-ssh-and-remote-access.md))
+  - [ ] Copy Ed25519 SSH public key and verify passwordless login
+  - [ ] Harden OpenSSH (disable password & root login)
+  - [ ] Install and authenticate Tailscale, enable UFW & Fail2Ban
+- [ ] **Phase 4: Docker & Media Stack** ([`docs/03-docker-and-media.md`](docs/03-docker-and-media.md))
+  - [ ] Install Docker Engine & Compose plugin
+  - [ ] Verify `/dev/dri/renderD128` permissions and set `RENDER_GID` in `docker/.env`
+  - [ ] Launch Jellyfin, Navidrome, and Immich with `docker compose up -d`
+- [ ] **Phase 5: Dev & AI Workbench** ([`docs/04-dev-and-ai-projects.md`](docs/04-dev-and-ai-projects.md))
+  - [ ] Configure Remote-SSH from your editor (VS Code / Cursor / Antigravity)
+  - [ ] Install `uv`, `nvm`, and Playwright dependencies
+  - [ ] Set up `systemd --user` services with `loginctl enable-linger` for 24/7 background apps
+
+</details>
+
+---
+
+## Hardware Requirements
+
+**Bodega** is hardware-agnostic and runs on almost any x86-64 mini PC, spare desktop, or recycled laptop (Intel N100/NUC, Lenovo ThinkCentre Tiny, Dell OptiPlex Micro, custom build, etc.).
+
+| Component | Recommended Minimum | Notes |
+| :--- | :--- | :--- |
+| **CPU** | 4-core x86-64 processor | Low-power desktop or mobile CPUs keep idle draw and fan noise minimal |
+| **Memory** | 8 GB RAM (16 GB+ recommended) | 16 GB gives comfortable headroom for Immich ML, Docker containers, and dev/AI workloads |
+| **Storage** | 256 GB+ SSD (1 TB+ recommended) | SSD for OS, Docker databases, and media/photo storage; easily expandable via internal or USB drives |
+| **Network** | Gigabit Ethernet | Strongly recommended over Wi-Fi for stable streaming and remote access |
+| **GPU (Optional)** | Intel iGPU with QuickSync (or VA-API) | Offloads Jellyfin/Immich video transcoding; if your machine doesn't use `/dev/dri`, remove the `devices` block in [`docker/docker-compose.yml`](docker/docker-compose.yml) |
 
 ---
 
 ## Repository Structure
 
 ```text
-homeserver/
-├── README.md                          # Hardware specs, roadmap, and quick links
-├── .gitignore                         # Prevents committing secrets (.env, keys, data)
-├── docs/
-│   ├── 01-os-installation.md          # BIOS prep, Debian 12 + XFCE install, power settings
-│   ├── 02-ssh-and-remote-access.md    # SSH key setup, sshd hardening, Tailscale VPN, UFW
-│   ├── 03-docker-and-media.md         # Docker setup, QuickSync GPU passthrough, media stack
-│   ├── 04-dev-and-ai-projects.md      # Python/Node setup, Playwright headless, AI workloads
-│   └── 05-maintenance-and-notes.md    # Backups, troubleshooting, cheat sheets, network notes
+bodega/
+├── assets/
+│   └── bodega-logo.svg                # Bodega project logo
 ├── docker/
-│   ├── .env.example                   # Template environment variables for Docker Compose
-│   └── docker-compose.yml             # Unified or modular stack (Jellyfin, Navidrome, Immich)
-└── scripts/
-    └── bootstrap.sh                   # Post-install automation script for packages & hardening
+│   ├── .env.example                   # Environment variable template (copy to .env)
+│   └── docker-compose.yml             # Jellyfin, Navidrome, and Immich stack
+├── docs/
+│   ├── 01-os-installation.md          # BIOS prep, Debian 13 + XFCE install, power settings
+│   ├── 02-ssh-and-remote-access.md    # SSH keys, sshd hardening, Tailscale VPN, UFW & Fail2Ban
+│   ├── 03-docker-and-media.md         # Docker Engine, QuickSync GPU passthrough, media stack
+│   ├── 04-dev-and-ai-projects.md      # Python/Node setup, Playwright, AI workloads, systemd
+│   └── 05-maintenance-and-notes.md    # Operations cheat sheet, hardware monitoring, backups
+├── scripts/
+│   └── bootstrap.sh                   # Automated post-install packages, Docker & security hardening
+├── .gitignore                         # Keeps .env files, SSH keys, and runtime data out of Git
+└── README.md                          # You are here
 ```
 
 ---
 
-## Setup Checklist
+## Security & Customization Notes
 
-- [ ] **Phase 1: Hardware & BIOS Prep**
-  - [ ] Back up Windows 10 OEM key (if needed, usually embedded in BIOS ACPI table)
-  - [ ] Update BIOS and configure "After Power Loss -> Power On"
-  - [ ] Flash Debian 13 Netinst ISO (`debian-13.8.0-amd64-netinst.iso`) onto USB via Ventoy or BalenaEtcher
-- [ ] **Phase 2: OS Installation ([01-os-installation.md](docs/01-os-installation.md))**
-  - [ ] Install Debian 13 with `XFCE`, `SSH server`, and `standard system utilities`
-  - [ ] Configure sudo user, static local IP, and disable system sleep/suspend
-- [ ] **Phase 3: Security & Remote SSH ([02-ssh-and-remote-access.md](docs/02-ssh-and-remote-access.md))**
-  - [ ] Copy Ed25519 SSH public key from client laptop/desktop
-  - [ ] Disable SSH password authentication and root login
-  - [ ] Install and authenticate **Tailscale** for secure off-network SSH and media access
-  - [ ] Enable UFW firewall and Fail2Ban
-- [ ] **Phase 4: Docker & Media Server ([03-docker-and-media.md](docs/03-docker-and-media.md))**
-  - [ ] Install Docker Engine & Docker Compose plugin
-  - [ ] Verify Intel HD 630 QuickSync (`/dev/dri/renderD128`) permissions
-  - [ ] Create `/srv/media` and `/srv/docker` directories
-  - [ ] Launch Jellyfin, Navidrome, and Immich containers
-- [ ] **Phase 5: Coding, Playwright & AI Environment ([04-dev-and-ai-projects.md](docs/04-dev-and-ai-projects.md))**
-  - [ ] Set up VS Code Remote-SSH / Antigravity remote workspace
-  - [ ] Install Node.js (`nvm`), Python (`uv`), and Playwright system dependencies
-  - [ ] Configure systemd services or Docker containers for background coding projects
+- **Secrets stay local:** `.gitignore` ignores `.env`, `*.key`, `*.pem`, SSH keys, and Docker volume directories so you can safely fork or customize this repo.
+- **No exposed ports:** UFW defaults to `deny incoming` and only permits traffic from your local `LAN_SUBNET` and the encrypted `tailscale0` interface.
+- **Personalize before running:** Review `LAN_SUBNET` in [`scripts/bootstrap.sh`](scripts/bootstrap.sh) and update all placeholder values in `docker/.env` (especially `DB_PASSWORD`) before starting your stack.

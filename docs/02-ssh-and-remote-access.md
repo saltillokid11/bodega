@@ -12,8 +12,8 @@ Your goal is to **SSH in from any location** with **password authentication disa
 
 ### Why Tailscale + Hardened SSH?
 1. **Zero Open Router Ports**: You don't need to configure port forwarding or Dynamic DNS (DDNS), and it works behind CGNAT.
-2. **End-to-End Encrypted**: Built on WireGuard. Your server gets a stable private IP (`100.x.y.z`) and magic hostname (`prodesk`) accessible from your laptop or phone anywhere in the world (coffee shop Wi-Fi, cellular, office).
-3. **Media & Dev Bonus**: Because Tailscale connects your devices directly, you can also access **Jellyfin (`http://prodesk:8096`)**, **Navidrome (`http://prodesk:4533`)**, **Immich (`http://prodesk:2283`)**, and **VS Code Remote-SSH** from anywhere without exposing those web services to the public internet!
+2. **End-to-End Encrypted**: Built on WireGuard. Your server gets a stable private IP (`100.x.y.z`) and magic hostname (`bodega`) accessible from your laptop or phone anywhere in the world (coffee shop Wi-Fi, cellular, office).
+3. **Media & Dev Bonus**: Because Tailscale connects your devices directly, you can also access **Jellyfin (`http://bodega:8096`)**, **Navidrome (`http://bodega:4533`)**, **Immich (`http://bodega:2283`)**, and **VS Code Remote-SSH** from anywhere without exposing those web services to the public internet!
 
 ---
 

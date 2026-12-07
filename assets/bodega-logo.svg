@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Bodega Home Server Logo">
+  <!-- Deep midnight-navy rounded-square badge -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0F172A" stroke="#334155" stroke-width="4" />
+  <!-- Subtle inner top highlight for depth -->
+  <path d="M 60 12 H 196 A 48 48 0 0 1 244 60 V 76 C 180 54 76 54 12 76 V 60 A 48 48 0 0 1 60 12 Z" fill="#1E293B" opacity="0.55" />
+
+  <!-- Home-network signal waves above the bodega roof -->
+  <g fill="none" stroke="#38BDF8" stroke-linecap="round">
+    <path d="M 106 54 A 28 28 0 0 1 150 54" stroke-width="5" opacity="0.9" />
+    <path d="M 92 41 A 46 46 0 0 1 164 41" stroke-width="4.5" opacity="0.55" />
+  </g>
+  <circle cx="128" cy="58" r="4" fill="#F59E0B" />
+
+  <!-- Subtle ground shadow under storefront -->
+  <ellipse cx="128" cy="216" rx="82" ry="7" fill="#020617" opacity="0.55" />
+
+  <!-- Storefront facade / warm cream plaster walls -->
+  <rect x="52" y="102" width="152" height="104" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" />
+
+  <!-- Bodega Shop Window (Server Bay Enclosure) -->
+  <rect x="64" y="116" width="128" height="78" rx="8" fill="#0B1220" stroke="#334155" stroke-width="2.5" />
+
+  <!-- Server Rack Shelf 1 (Movies & TV / Jellyfin) -->
+  <rect x="74" y="124" width="108" height="17" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.2" />
+  <circle cx="84" cy="132.5" r="3" fill="#38BDF8" />
+  <circle cx="94" cy="132.5" r="3" fill="#34D399" />
+  <rect x="112" y="130" width="38" height="5" rx="2.5" fill="#334155" />
+  <rect x="156" y="130" width="18" height="5" rx="2.5" fill="#38BDF8" />
+
+  <!-- Server Rack Shelf 2 (Music & Photos / Navidrome & Immich) -->
+  <rect x="74" y="146" width="108" height="17" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.2" />
+  <circle cx="84" cy="154.5" r="3" fill="#F59E0B" />
+  <circle cx="94" cy="154.5" r="3" fill="#34D399" />
+  <rect x="112" y="152" width="46" height="5" rx="2.5" fill="#334155" />
+  <rect x="164" y="152" width="10" height="5" rx="2.5" fill="#F59E0B" />
+
+  <!-- Server Rack Shelf 3 (Dev, Automation & AI) -->
+  <rect x="74" y="168" width="108" height="17" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.2" />
+  <circle cx="84" cy="176.5" r="3" fill="#34D399" />
+  <circle cx="94" cy="176.5" r="3" fill="#38BDF8" />
+  <rect x="112" y="174" width="30" height="5" rx="2.5" fill="#334155" />
+  <rect x="148" y="174" width="26" height="5" rx="2.5" fill="#34D399" />
+
+  <!-- Storefront Base / Sidewalk Stoop -->
+  <rect x="44" y="200" width="168" height="13" rx="6.5" fill="#C2410C" />
+  <rect x="48" y="200" width="160" height="4" rx="2" fill="#FB923C" opacity="0.65" />
+
+  <!-- Awning Drop Shadow on Facade -->
+  <rect x="52" y="102" width="152" height="9" fill="#0F172A" opacity="0.22" />
+
+  <!-- Classic Striped Bodega Awning (5 Scalloped Stripes) -->
+  <!-- Stripe 1 (Terracotta) -->
+  <polygon points="52,72 82.4,72 76.4,98 42,98" fill="#EA580C" />
+  <path d="M 42 98 A 17.2 12 0 0 0 76.4 98 Z" fill="#C2410C" />
+
+  <!-- Stripe 2 (Warm Cream) -->
+  <polygon points="82.4,72 112.8,72 110.8,98 76.4,98" fill="#FFFBEB" />
+  <path d="M 76.4 98 A 17.2 12 0 0 0 110.8 98 Z" fill="#FDE68A" />
+
+  <!-- Stripe 3 (Terracotta - Center) -->
+  <polygon points="112.8,72 143.2,72 145.2,98 110.8,98" fill="#EA580C" />
+  <path d="M 110.8 98 A 17.2 12 0 0 0 145.2 98 Z" fill="#C2410C" />
+
+  <!-- Stripe 4 (Warm Cream) -->
+  <polygon points="143.2,72 173.6,72 179.6,98 145.2,98" fill="#FFFBEB" />
+  <path d="M 145.2 98 A 17.2 12 0 0 0 179.6 98 Z" fill="#FDE68A" />
+
+  <!-- Stripe 5 (Terracotta) -->
+  <polygon points="173.6,72 204,72 214,98 179.6,98" fill="#EA580C" />
+  <path d="M 179.6 98 A 17.2 12 0 0 0 214 98 Z" fill="#C2410C" />
+
+  <!-- Crisp Top Awning Trim -->
+  <rect x="50" y="68" width="156" height="6" rx="3" fill="#9A3412" />
+</svg>

@@ -44,14 +44,14 @@ docker image prune -f
 # Install lm-sensors and smartmontools
 sudo apt install -y lm-sensors smartmontools nvme-cli btop
 
-# Check CPU temperatures (i5-7500T)
+# Check CPU temperatures
 sensors
 
-# Check Intel HD 630 QuickSync GPU load during Jellyfin transcoding
+# Check Intel QuickSync GPU load during Jellyfin transcoding
 sudo intel_gpu_top
 
-# Check 1TB SSD SMART health & wear level
-sudo smartctl -a /dev/nvme0n1   # (or /dev/sda if 2.5" SATA SSD)
+# Check SSD SMART health & wear level
+sudo smartctl -a /dev/nvme0n1   # (or /dev/sda if SATA SSD)
 ```
 
 ### Security & Firewall Checks
@@ -70,12 +70,12 @@ sudo journalctl -u ssh -n 50 --no-pager
 
 ## 3. Backup Strategy
 
-Even with a reliable 1TB SSD, hardware can fail. Protect two critical areas:
+Even with a reliable SSD, hardware can fail. Protect two critical areas:
 1. **`/srv/photos` & `/srv/docker/immich-db`** (Irreplaceable personal photos)
 2. **`/srv/docker`** (Jellyfin/Navidrome databases & configs)
 
 ### Recommended Automated Backup (`restic` or `rsync`)
-Plug an external USB 3.0 hard drive into the back of the HP ProDesk (e.g., mounted at `/mnt/backup`) or back up to Backblaze B2 / Rclone:
+Plug an external USB 3.0 hard drive into your server (e.g., mounted at `/mnt/backup`) or back up to Backblaze B2 / Rclone:
 
 ```bash
 # Dump Immich Postgres Database cleanly before backup
@@ -90,6 +90,6 @@ rsync -avh --delete /srv/photos/ /mnt/backup/photos/
 
 ## 4. Changelog & Personal Server Log
 
-- **YYYY-MM-DD**: Purchased HP ProDesk 600 G3 Mini (i5-7500T, 16GB RAM, 1TB SSD).
+- **YYYY-MM-DD**: Provisioned home server hardware.
 - **YYYY-MM-DD**: Installed Debian 12 + XFCE, configured SSH keys + Tailscale.
 - **YYYY-MM-DD**: Deployed Docker stack (Jellyfin, Navidrome, Immich).

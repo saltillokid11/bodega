@@ -1,39 +1,39 @@
 # 01. OS Installation & BIOS Setup (Debian 13 + XFCE)
 
-This guide covers preparing the **HP ProDesk 600 G3 Mini** hardware and installing **Debian 13 (Trixie)** (`debian-13.8.0-amd64-netinst.iso`) with the **XFCE** desktop environment.
+This guide covers preparing your server hardware and installing **Debian 13 (Trixie)** (`debian-13.8.0-amd64-netinst.iso`) with the **XFCE** desktop environment.
 
 ---
 
-## 1. Before Wiping Windows 10 Pro (Optional)
+## 1. Before Wiping an Existing Windows Installation (Optional)
 
-The HP ProDesk 600 G3 Mini ships with a Windows 10 Pro OEM license embedded directly into the motherboard's UEFI/BIOS firmware (MSDM table). If you ever reinstall Windows later, it will activate automatically.
+Most modern PCs that ship with Windows have their OEM license embedded directly into the motherboard's UEFI/BIOS firmware (MSDM table). If you ever reinstall Windows later, it will activate automatically.
 
 However, if you want to verify or record the OEM key from Windows first, open PowerShell as Administrator:
 ```powershell
 (Get-WmiObject -query 'select * from SoftwareLicensingService').OA3xOriginalProductKey
 ```
 
-Also consider checking for any HP BIOS updates while still in Windows, or via HP's built-in BIOS network updater.
+Also consider checking for any motherboard BIOS/UEFI firmware updates before installing Linux.
 
 ---
 
-## 2. HP ProDesk 600 G3 BIOS Configuration
+## 2. BIOS / UEFI Configuration
 
-1. Turn on the machine and repeatedly press **`F10`** to enter the HP BIOS Setup Utility (press **`F9`** for the Boot Menu).
-2. Configure the following recommended server settings:
-   - **Advanced -> Boot Options**:
+1. Turn on the machine and press your manufacturer's BIOS key (commonly **`F2`**, **`F10`**, **`F12`**, or **`Del`**) to enter the BIOS/UEFI Setup Utility.
+2. Configure the following recommended server settings (exact menu names vary by manufacturer):
+   - **Boot Options**:
      - Disable Fast Boot (optional, makes USB booting easier).
      - UEFI Boot Order: Put USB Drive at the top during installation.
-   - **Advanced -> Secure Boot Configuration**:
-     - **Secure Boot**: Debian 12 supports Secure Boot out of the box, or you can disable it if you plan to load custom kernel modules.
-   - **Advanced -> System Options**:
-     - **Virtualization Technology (VTx)** and **VTd**: **Enable** (Required for Docker / KVM).
-   - **Advanced -> Power Management Options**:
-     - **After Power Loss**: Set to **Power On** (Crucial for a home server so it automatically boots back up after a power outage).
+   - **Secure Boot Configuration**:
+     - **Secure Boot**: Debian supports Secure Boot out of the box, or you can disable it if you plan to load custom kernel modules.
+   - **Virtualization / CPU Options**:
+     - **Virtualization Technology (`VT-x` / `VT-d` on Intel, or `AMD-V` / `IOMMU` on AMD)**: **Enable** (Required for Docker / KVM).
+   - **Power Management Options**:
+     - **After Power Loss / AC Power Recovery**: Set to **Power On** (Crucial for a home server so it automatically boots back up after a power outage).
      - **Wake on LAN**: Enable (Allows waking the server remotely via magic packet if ever powered off).
-   - **Advanced -> Built-In Device Options**:
-     - **Video Memory Size**: Set to `64 MB` or `128 MB` (Dynamic allocation handles the rest for Intel QuickSync).
-3. Save changes and exit (**`F10`**).
+   - **Integrated Graphics (Optional)**:
+     - If using an integrated GPU for hardware video transcoding, leave iGPU enabled (dynamic allocation handles memory automatically).
+3. Save changes and exit.
 
 ---
 
@@ -43,7 +43,7 @@ Also consider checking for any HP BIOS updates while still in Windows, or via HP
    - URL: `https://www.debian.org/distrib/netinst`
 2. Flash the ISO to a USB flash drive using:
    - [BalenaEtcher](https://etcher.balena.io/), [Rufus](https://rufus.ie/), or [Ventoy](https://www.ventoy.net/).
-3. Plug the USB into the HP ProDesk 600 G3 Mini, power on, press **`F9`**, and select your UEFI USB drive.
+3. Plug the USB into your server, power on, open your Boot Menu, and select your UEFI USB drive.
 
 ---
 
@@ -52,14 +52,14 @@ Also consider checking for any HP BIOS updates while still in Windows, or via HP
 1. **Installer Menu**: Select **Graphical Install** (or **Install**).
 2. **Network**:
    - Connect via **Gigabit Ethernet** (strongly recommended for a home server over Wi-Fi for low latency and stability).
-   - Hostname: `prodesk` or `homeserver`
+   - Hostname: `bodega` or `homeserver`
    - Domain name: `lan` or leave blank.
 3. **Users & Passwords**:
    - **Root Password**: **Leave the root password blank!** When you leave the root password empty in the Debian installer, Debian disables direct root login and automatically adds your primary user account to the `sudo` group.
    - **User Account**: Create your primary user (e.g., `tanner`) with a strong password.
-4. **Disk Partitioning (1TB SSD)**:
-   - Choose **Guided - use entire disk** (Wait to confirm it is the 1TB NVMe/SATA SSD).
-   - Choose **All files in one partition (recommended for new users)** — this gives maximum flexibility so `/home`, `/var/lib/docker`, and `/srv/media` all share the full 1TB space without hitting artificial partition limits.
+4. **Disk Partitioning**:
+   - Choose **Guided - use entire disk** (Confirm you selected the intended primary SSD).
+   - Choose **All files in one partition (recommended for new users)** — this gives maximum flexibility so `/home`, `/var/lib/docker`, and `/srv/media` all share the full drive space without hitting artificial partition limits.
    - Finish partitioning and write changes to disk.
 5. **Software Selection (`tasksel`)**:
    Check **ONLY** the following boxes:
@@ -87,7 +87,7 @@ Also in XFCE (if logged into GUI):
 - Open **Settings -> Power Manager** -> System tab -> Set inactivity sleep mode to **Never**.
 
 ### B. Toggle Graphical Boot On/Off (Optional Resource Saving)
-With 16GB RAM, XFCE only uses ~450MB of RAM, so you can easily leave it running 24/7. However, if you ever want the server to boot headless to a CLI prompt and only start XFCE when needed:
+XFCE is lightweight and only uses ~450MB of RAM, so you can easily leave it running 24/7. However, if you ever want the server to boot headless to a CLI prompt and only start XFCE when needed:
 
 ```bash
 # Optional: Boot to text mode (saves ~400MB RAM when no monitor is attached)
@@ -110,5 +110,5 @@ You can then use any RDP client (Windows Remote Desktop, Remmina, Microsoft Remo
 
 ### D. Assign a Static Local IP
 Either:
-1. **(Recommended)** Log into your home router admin page and set a **DHCP Reservation** pinning the HP ProDesk's MAC address to a fixed IP (e.g., `192.168.1.100`).
+1. **(Recommended)** Log into your home router admin page and set a **DHCP Reservation** pinning your server's MAC address to a fixed IP (e.g., `192.168.1.100`).
 2. Or configure a static IP in NetworkManager (`nmtui`).

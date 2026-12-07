@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# HP ProDesk 600 G3 Mini - Debian 13 (Trixie) Home Server Bootstrap Script
+# Bodega - Debian 13 (Trixie) Home Server Bootstrap Script
 # ==============================================================================
 # Run this script AFTER:
 #   1. Installing Debian 13 (Trixie) with XFCE and SSH Server
@@ -42,7 +42,7 @@ sudo apt install -y \
 echo "[2/7] Disabling system sleep/suspend/hibernate targets..."
 sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
 
-echo "[3/7] Configuring Intel HD 630 QuickSync groups (video, render)..."
+echo "[3/7] Configuring GPU hardware acceleration groups (video, render)..."
 sudo usermod -aG video,render "${TARGET_USER}"
 
 echo "[4/7] Installing Official Docker Engine & Compose Plugin..."

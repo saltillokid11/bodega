@@ -68,7 +68,72 @@ sudo journalctl -u ssh -n 50 --no-pager
 
 ---
 
-## 3. Backup Strategy
+## 3. Handy Shell Aliases (`~/.bashrc`)
+
+Create short, memorable commands to check status, start, stop, restart, and tail logs for every Bodega service from any directory.
+
+Append the block below to `~/.bashrc` (or `~/.zshrc`), adjusting `BODEGA_COMPOSE` if you cloned the repo somewhere other than `~/bodega`:
+
+```bash
+# ==============================================================================
+# Bodega Home Server Aliases
+# ==============================================================================
+export BODEGA_COMPOSE="$HOME/bodega/docker/docker-compose.yml"
+
+# --- Full Docker Media Stack ---
+alias bodegastatus='docker compose -f "$BODEGA_COMPOSE" ps'
+alias bodegastart='docker compose -f "$BODEGA_COMPOSE" up -d'
+alias bodegastop='docker compose -f "$BODEGA_COMPOSE" stop'
+alias bodegarestart='docker compose -f "$BODEGA_COMPOSE" restart'
+alias bodegaupdate='docker compose -f "$BODEGA_COMPOSE" pull && docker compose -f "$BODEGA_COMPOSE" up -d && docker image prune -f'
+
+# --- Jellyfin (Movies & TV) ---
+alias jellystatus='docker compose -f "$BODEGA_COMPOSE" ps jellyfin'
+alias jellystart='docker compose -f "$BODEGA_COMPOSE" up -d jellyfin'
+alias jellystop='docker compose -f "$BODEGA_COMPOSE" stop jellyfin'
+alias jellyrestart='docker compose -f "$BODEGA_COMPOSE" restart jellyfin'
+alias jellylogs='docker compose -f "$BODEGA_COMPOSE" logs -f jellyfin'
+
+# --- Navidrome (Music) ---
+alias navistatus='docker compose -f "$BODEGA_COMPOSE" ps navidrome'
+alias navistart='docker compose -f "$BODEGA_COMPOSE" up -d navidrome'
+alias navistop='docker compose -f "$BODEGA_COMPOSE" stop navidrome'
+alias navirestart='docker compose -f "$BODEGA_COMPOSE" restart navidrome'
+alias navilogs='docker compose -f "$BODEGA_COMPOSE" logs -f navidrome'
+
+# --- Immich (Photos & Videos) ---
+alias immichstatus='docker compose -f "$BODEGA_COMPOSE" ps immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichstart='docker compose -f "$BODEGA_COMPOSE" up -d immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichstop='docker compose -f "$BODEGA_COMPOSE" stop immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichrestart='docker compose -f "$BODEGA_COMPOSE" restart immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichlogs='docker compose -f "$BODEGA_COMPOSE" logs -f immich-server'
+
+# --- OpenSSH ---
+alias sshstatus='sudo systemctl status ssh --no-pager'
+alias sshstart='sudo systemctl start ssh'
+alias sshstop='sudo systemctl stop ssh'
+alias sshrestart='sudo systemctl restart ssh'
+alias sshlogs='sudo journalctl -u ssh -n 50 --no-pager'
+
+# --- Tailscale & Firewall ---
+alias tsstatus='tailscale status'
+alias tsup='sudo tailscale up'
+alias tsdown='sudo tailscale down'
+alias ufwstatus='sudo ufw status numbered'
+alias f2bstatus='sudo fail2ban-client status sshd'
+```
+
+Apply the new aliases immediately:
+```bash
+source ~/.bashrc
+```
+
+> [!CAUTION]
+> Be careful with `sshstop` and `tsdown` when working remotely — stopping SSH or Tailscale over an active remote session can lock you out until you have local access.
+
+---
+
+## 4. Backup Strategy
 
 Even with a reliable SSD, hardware can fail. Protect two critical areas:
 1. **`/srv/photos` & `/srv/docker/immich-db`** (Irreplaceable personal photos)
@@ -88,7 +153,7 @@ rsync -avh --delete /srv/photos/ /mnt/backup/photos/
 
 ---
 
-## 4. Changelog & Personal Server Log
+## 5. Changelog & Personal Server Log
 
 - **YYYY-MM-DD**: Provisioned home server hardware.
 - **YYYY-MM-DD**: Installed Debian 12 + XFCE, configured SSH keys + Tailscale.

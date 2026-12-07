@@ -15,6 +15,7 @@
     <a href="#whats-included">What's Included</a> •
     <a href="#quick-start">Quick Start</a> •
     <a href="#step-by-step-setup-guide">Setup Guide</a> •
+    <a href="#handy-shell-aliases">Aliases</a> •
     <a href="#hardware-requirements">Hardware</a> •
     <a href="#repository-structure">Repo Layout</a>
   </p>
@@ -109,7 +110,7 @@ Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
 | **02** | [SSH & Secure Remote Access](docs/02-ssh-and-remote-access.md) | Ed25519 SSH keys, `sshd` hardening, Tailscale VPN, UFW firewall, Fail2Ban |
 | **03** | [Docker, QuickSync & Media Stack](docs/03-docker-and-media.md) | Docker Engine, Intel HD Graphics GPU passthrough, `/srv` layout, Jellyfin/Navidrome/Immich |
 | **04** | [Dev, Playwright & AI Projects](docs/04-dev-and-ai-projects.md) | Remote-SSH workflow, Python (`uv`), Node.js (`nvm`), Playwright, Ollama/LLM agents, `systemd` services |
-| **05** | [Maintenance, Backups & Notes](docs/05-maintenance-and-notes.md) | Everyday Docker & hardware monitoring commands, thermal/SMART checks, backup strategy |
+| **05** | [Maintenance, Backups & Notes](docs/05-maintenance-and-notes.md) | Shell aliases, everyday Docker & hardware commands, thermal/SMART checks, backup strategy |
 
 <details>
 <summary><strong>Interactive Setup Checklist</strong> (click to expand)</summary>
@@ -135,6 +136,56 @@ Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
   - [ ] Set up `systemd --user` services with `loginctl enable-linger` for 24/7 background apps
 
 </details>
+
+---
+
+## Handy Shell Aliases
+
+Add quick shortcuts to your `~/.bashrc` (or `~/.zshrc`) so you can check, start, stop, or inspect any service from anywhere without typing full `docker compose` or `systemctl` commands:
+
+```bash
+# Point to where you cloned this repo
+export BODEGA_COMPOSE="$HOME/bodega/docker/docker-compose.yml"
+
+# Full stack
+alias bodegastatus='docker compose -f "$BODEGA_COMPOSE" ps'
+alias bodegastart='docker compose -f "$BODEGA_COMPOSE" up -d'
+alias bodegastop='docker compose -f "$BODEGA_COMPOSE" stop'
+
+# Jellyfin
+alias jellystatus='docker compose -f "$BODEGA_COMPOSE" ps jellyfin'
+alias jellystart='docker compose -f "$BODEGA_COMPOSE" up -d jellyfin'
+alias jellystop='docker compose -f "$BODEGA_COMPOSE" stop jellyfin'
+alias jellyrestart='docker compose -f "$BODEGA_COMPOSE" restart jellyfin'
+alias jellylogs='docker compose -f "$BODEGA_COMPOSE" logs -f jellyfin'
+
+# Navidrome
+alias navistatus='docker compose -f "$BODEGA_COMPOSE" ps navidrome'
+alias navistart='docker compose -f "$BODEGA_COMPOSE" up -d navidrome'
+alias navistop='docker compose -f "$BODEGA_COMPOSE" stop navidrome'
+
+# Immich
+alias immichstatus='docker compose -f "$BODEGA_COMPOSE" ps immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichstart='docker compose -f "$BODEGA_COMPOSE" up -d immich-server immich-machine-learning immich-redis immich-postgres'
+alias immichstop='docker compose -f "$BODEGA_COMPOSE" stop immich-server immich-machine-learning immich-redis immich-postgres'
+
+# SSH & Tailscale
+alias sshstatus='sudo systemctl status ssh --no-pager'
+alias sshstart='sudo systemctl start ssh'
+alias sshstop='sudo systemctl stop ssh'
+alias sshrestart='sudo systemctl restart ssh'
+alias tsstatus='tailscale status'
+```
+
+Reload your shell to activate them:
+```bash
+source ~/.bashrc
+```
+
+> [!CAUTION]
+> Avoid running `sshstop` while connected over a remote SSH session unless you have physical/console access to start it back up.
+
+See [`docs/05-maintenance-and-notes.md`](docs/05-maintenance-and-notes.md#3-handy-shell-aliases-bashrc) for the full set of aliases (including logs, updates, UFW, and Fail2Ban).
 
 ---
 

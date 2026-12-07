@@ -1,0 +1,108 @@
+name: homeserver-media
+
+services:
+  # ============================================================================
+  # JELLYFIN - Movies, TV Shows, & Hardware Transcoding (Intel HD Graphics 630)
+  # Web UI: http://<server-ip>:8096
+  # ============================================================================
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    user: "${PUID:-1000}:${PGID:-1000}"
+    group_add:
+      - "${RENDER_GID:-105}" # Grants access to /dev/dri/renderD128 for QuickSync
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DOCKER_DATA_DIR:-/srv/docker}/jellyfin/config:/config
+      - ${DOCKER_DATA_DIR:-/srv/docker}/jellyfin/cache:/cache
+      - ${MEDIA_DIR:-/srv/media}/movies:/data/movies:ro
+      - ${MEDIA_DIR:-/srv/media}/tv:/data/tv:ro
+      - ${MEDIA_DIR:-/srv/media}/music:/data/music:ro
+    ports:
+      - "8096:8096"
+      - "7359:7359/udp" # Local network client auto-discovery
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card0:/dev/dri/card0
+    restart: unless-stopped
+
+  # ============================================================================
+  # NAVIDROME - Fast, Lightweight Self-Hosted Music Streaming (Subsonic API)
+  # Web UI: http://<server-ip>:4533
+  # ============================================================================
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}
+      - ND_SCANSCHEDULE=1h
+      - ND_LOGLEVEL=info
+      - ND_SESSIONTIMEOUT=24h
+      - ND_BASEURL=
+    volumes:
+      - ${DOCKER_DATA_DIR:-/srv/docker}/navidrome:/data
+      - ${MEDIA_DIR:-/srv/media}/music:/music:ro
+    ports:
+      - "4533:4533"
+    restart: unless-stopped
+
+  # ============================================================================
+  # IMMICH - Self-Hosted Photos & Videos (Google Photos Replacement)
+  # Web UI: http://<server-ip>:2283
+  # ============================================================================
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    group_add:
+      - "${RENDER_GID:-105}"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    volumes:
+      - ${PHOTOS_DIR:-/srv/photos}:/usr/src/app/upload
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}
+      - DB_HOSTNAME=immich-postgres
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-change_this_to_a_secure_postgres_password}
+      - DB_DATABASE_NAME=${DB_DATABASE_NAME:-immich}
+      - REDIS_HOSTNAME=immich-redis
+    ports:
+      - "2283:2283"
+    depends_on:
+      - immich-redis
+      - immich-postgres
+    restart: unless-stopped
+
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    volumes:
+      - immich-model-cache:/cache
+    environment:
+      - TZ=${TZ:-America/Los_Angeles}
+    restart: unless-stopped
+
+  immich-redis:
+    container_name: immich_redis
+    image: docker.io/valkey/valkey:8-bookworm
+    healthcheck:
+      test: redis-cli ping || exit 1
+    restart: unless-stopped
+
+  immich-postgres:
+    container_name: immich_postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_this_to_a_secure_postgres_password}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_DB: ${DB_DATABASE_NAME:-immich}
+      POSTGRES_INITDB_ARGS: '--data-checksums'
+    volumes:
+      - ${DOCKER_DATA_DIR:-/srv/docker}/immich-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  immich-model-cache:

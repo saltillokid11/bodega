@@ -1,0 +1,25 @@
+# Environment variables and secrets
+.env
+*.env
+!.env.example
+
+# SSH keys and certificates
+*.pem
+*.key
+*.crt
+id_ed25519*
+id_rsa*
+
+# Docker runtime data and persistent volumes
+docker/data/
+docker/config/
+docker/immich-data/
+**/postgres_data/
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

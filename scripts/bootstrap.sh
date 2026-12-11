@@ -35,8 +35,8 @@ echo "[1/7] Updating Debian packages and installing base utilities..."
 sudo apt update && sudo apt upgrade -y
 sudo apt install -y \
   ca-certificates curl gnupg ufw fail2ban unattended-upgrades apt-listchanges \
-  git tmux htop btop jq build-essential xvfb \
-  intel-media-va-driver-non-free vainfo intel-gpu-tools \
+  git rsync tmux htop btop jq build-essential xvfb \
+  firmware-intel-graphics intel-media-va-driver-non-free vainfo intel-gpu-tools \
   lm-sensors smartmontools
 
 echo "[2/7] Disabling system sleep/suspend/hibernate targets..."

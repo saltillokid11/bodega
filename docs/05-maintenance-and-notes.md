@@ -10,7 +10,7 @@ Use this document to track ongoing maintenance commands, IP addresses, disk heal
 
 | Resource | Address / Port | Notes |
 | :--- | :--- | :--- |
-| **Hostname** | `homeserver` | Debian 12 (Bookworm) + XFCE |
+| **Hostname** | `bodega` | Debian 13 (Trixie) + XFCE |
 | **LAN IPv4** | `192.168.1.XXX` | Static DHCP reservation on router |
 | **Tailscale IPv4** | `100.X.Y.Z` | Accessible from anywhere via Tailscale |
 | **SSH** | `port 22` | Key-only auth (`PubkeyAuthentication yes`, no password) |

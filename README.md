@@ -112,6 +112,7 @@ Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
 | **04** | [Dev, Playwright & AI Projects](docs/04-dev-and-ai-projects.md) | Remote-SSH workflow, Python (`uv`), Node.js (`nvm`), Playwright, Ollama/LLM agents, `systemd` services |
 | **05** | [Maintenance, Backups & Notes](docs/05-maintenance-and-notes.md) | Shell aliases, everyday Docker & hardware commands, thermal/SMART checks, backup strategy |
 | **Ref** | [Operations & Scripts Cheat Sheet](docs/cheatsheet.md) | Current setup progress (done vs. pending) and copy-paste command cheat sheet |
+| **Env** | [Host Environment & Config Log](docs/environment-config.md) | Complete log of OS packages, system configs, mounts, firewall rules, and host changes for debugging |
 
 <details>
 <summary><strong>Interactive Setup Checklist</strong> (click to expand)</summary>
@@ -226,7 +227,8 @@ bodega/
 │   ├── 03-docker-and-media.md         # Docker Engine, QuickSync GPU passthrough, media stack
 │   ├── 04-dev-and-ai-projects.md      # Python/Node setup, Playwright, AI workloads, systemd
 │   ├── 05-maintenance-and-notes.md    # Operations cheat sheet, hardware monitoring, backups
-│   └── cheatsheet.md                  # Setup progress tracker & quick command cheat sheet
+│   ├── cheatsheet.md                  # Setup progress tracker & quick command cheat sheet
+│   └── environment-config.md          # Host OS packages, system configs, mounts & change log
 ├── scripts/
 │   └── bootstrap.sh                   # Automated post-install packages, Docker & security hardening
 ├── .gitignore                         # Keeps .env files, SSH keys, and runtime data out of Git

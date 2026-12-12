@@ -64,7 +64,7 @@ sudo usermod -aG docker "${TARGET_USER}"
 echo "[5/7] Creating /srv directory structure for Media, Photos, and Docker..."
 sudo mkdir -p /srv/media/{movies,tv,music,books}
 sudo mkdir -p /srv/photos
-sudo mkdir -p /srv/docker/{jellyfin,navidrome,immich-db}
+sudo mkdir -p /srv/docker/jellyfin/{config,cache} /srv/docker/{navidrome,immich-db}
 sudo chown -R "${TARGET_USER}:${TARGET_USER}" /srv/media /srv/photos /srv/docker
 
 echo "[6/7] Hardening OpenSSH (Key-only auth, disabling root & password login)..."

@@ -111,29 +111,37 @@ Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
 | **03** | [Docker, QuickSync & Media Stack](docs/03-docker-and-media.md) | Docker Engine, Intel HD Graphics GPU passthrough, `/srv` layout, Jellyfin/Navidrome/Immich |
 | **04** | [Dev, Playwright & AI Projects](docs/04-dev-and-ai-projects.md) | Remote-SSH workflow, Python (`uv`), Node.js (`nvm`), Playwright, Ollama/LLM agents, `systemd` services |
 | **05** | [Maintenance, Backups & Notes](docs/05-maintenance-and-notes.md) | Shell aliases, everyday Docker & hardware commands, thermal/SMART checks, backup strategy |
+| **Ref** | [Operations & Scripts Cheat Sheet](docs/cheatsheet.md) | Current setup progress (done vs. pending) and copy-paste command cheat sheet |
 
 <details>
 <summary><strong>Interactive Setup Checklist</strong> (click to expand)</summary>
 
-- [ ] **Phase 1: Hardware & BIOS Prep**
-  - [ ] Back up OEM Windows key if needed
-  - [ ] Enable Virtualization (`VT-x`/`VT-d`) and set **After Power Loss → Power On** in BIOS
-  - [ ] Flash the Debian 13 `amd64` Netinst ISO to USB (Ventoy, Rufus, or BalenaEtcher)
-- [ ] **Phase 2: OS Installation** ([`docs/01-os-installation.md`](docs/01-os-installation.md))
-  - [ ] Install Debian 13 with `XFCE`, `SSH server`, and `standard system utilities`
-  - [ ] Leave root password blank (enables `sudo` for your user), assign a static local IP, and mask sleep/suspend
-- [ ] **Phase 3: Security & Remote Access** ([`docs/02-ssh-and-remote-access.md`](docs/02-ssh-and-remote-access.md))
-  - [ ] Copy Ed25519 SSH public key and verify passwordless login
-  - [ ] Harden OpenSSH (disable password & root login)
-  - [ ] Install and authenticate Tailscale, enable UFW & Fail2Ban
+- [x] **Phase 1: Hardware & BIOS Prep**
+  - [x] Back up OEM Windows key if needed
+  - [x] Enable Virtualization (`VT-x`/`VT-d`) and set **After Power Loss → Power On** in BIOS
+  - [x] Flash the Debian 13 `amd64` Netinst ISO to USB (Ventoy, Rufus, or BalenaEtcher)
+- [x] **Phase 2: OS Installation** ([`docs/01-os-installation.md`](docs/01-os-installation.md))
+  - [x] Install Debian 13 with `XFCE`, `SSH server`, and `standard system utilities`
+  - [x] Leave root password blank (enables `sudo` for your user), assign a static local IP, and mask sleep/suspend
+- [x] **Phase 3: Security & Remote Access** ([`docs/02-ssh-and-remote-access.md`](docs/02-ssh-and-remote-access.md))
+  - [x] Copy Ed25519 SSH public key and verify passwordless login
+  - [x] Harden OpenSSH (disable password & root login)
+  - [x] Install and authenticate Tailscale, enable UFW & Fail2Ban
+  - [ ] Disable Tailscale Key Expiry for `bodega` in the Tailscale Admin Console *(verify)*
 - [ ] **Phase 4: Docker & Media Stack** ([`docs/03-docker-and-media.md`](docs/03-docker-and-media.md))
-  - [ ] Install Docker Engine & Compose plugin
-  - [ ] Verify `/dev/dri/renderD128` permissions and set `RENDER_GID` in `docker/.env`
-  - [ ] Launch Jellyfin, Navidrome, and Immich with `docker compose up -d`
+  - [x] Install Docker Engine & Compose plugin
+  - [x] Verify `/dev/dri/renderD128` permissions and set `RENDER_GID` in `docker/.env`
+  - [x] Launch Jellyfin, Navidrome, and Immich with `docker compose up -d`
+  - [x] Complete Immich web & mobile app setup over Tailscale
+  - [ ] Complete Jellyfin setup wizard, media libraries, and Intel QuickSync transcoding
+  - [ ] Complete Navidrome setup *(optional)*
 - [ ] **Phase 5: Dev & AI Workbench** ([`docs/04-dev-and-ai-projects.md`](docs/04-dev-and-ai-projects.md))
   - [ ] Configure Remote-SSH from your editor (VS Code / Cursor / Antigravity)
   - [ ] Install `uv`, `nvm`, and Playwright dependencies
   - [ ] Set up `systemd --user` services with `loginctl enable-linger` for 24/7 background apps
+- [ ] **Phase 6: Operations & Backups** ([`docs/05-maintenance-and-notes.md`](docs/05-maintenance-and-notes.md))
+  - [ ] Add shell aliases to `~/.bashrc`
+  - [ ] Set up backups for `/srv/photos` and `/srv/docker`
 
 </details>
 
@@ -217,7 +225,8 @@ bodega/
 │   ├── 02-ssh-and-remote-access.md    # SSH keys, sshd hardening, Tailscale VPN, UFW & Fail2Ban
 │   ├── 03-docker-and-media.md         # Docker Engine, QuickSync GPU passthrough, media stack
 │   ├── 04-dev-and-ai-projects.md      # Python/Node setup, Playwright, AI workloads, systemd
-│   └── 05-maintenance-and-notes.md    # Operations cheat sheet, hardware monitoring, backups
+│   ├── 05-maintenance-and-notes.md    # Operations cheat sheet, hardware monitoring, backups
+│   └── cheatsheet.md                  # Setup progress tracker & quick command cheat sheet
 ├── scripts/
 │   └── bootstrap.sh                   # Automated post-install packages, Docker & security hardening
 ├── .gitignore                         # Keeps .env files, SSH keys, and runtime data out of Git

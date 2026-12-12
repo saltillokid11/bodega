@@ -27,40 +27,29 @@
   - Masked `sleep.target`, `suspend.target`, `hibernate.target`, and `hybrid-sleep.target`
 - [x] **Initial Remote Access & Apps**
   - Copied laptop's Ed25519 SSH public key to `~/.ssh/authorized_keys`
-  - Cloned `bodega` repo on the server
+  - Cloned `bodega` repo on the server (`~/dev/bodega`) and switched `origin` to SSH (`~/.ssh/id_ed25519_bodega`)
   - Installed Zen Browser (Flatpak/Flathub) and Antigravity on the server
+- [x] **Bootstrap, Tailscale & Docker Media Stack**
+  - Completed `scripts/bootstrap.sh` (packages, sleep masking, Docker Engine + Compose, `/srv` directories, OpenSSH hardening, UFW, Fail2Ban)
+  - Verified group memberships (`docker`, `video`, `render`) and `/dev/dri/renderD128` (`RENDER_GID=992`)
+  - Installed and authenticated **Tailscale** on `bodega`, iPhone, and laptop
+  - Configured `docker/.env` and launched all 6 containers (`jellyfin`, `navidrome`, `immich-server`, `immich-machine-learning`, `immich-redis`, `immich-postgres`)
+  - Completed **Immich** web UI and iPhone app setup over Tailscale
 
 ---
 
 ## Next Steps (Pick Up Here)
 
-1. **Confirm `scripts/bootstrap.sh` finished all 7 steps cleanly**
-   - The first run hit a brief Wi-Fi drop during `[1/7]` `apt install`. Verify Docker, UFW, Fail2Ban, OpenSSH hardening, and `/srv/{media,photos,docker}` are all in place—or safely re-run:
-     ```bash
-     cd ~/bodega
-     LAN_SUBNET=192.168.1.0/24 ./scripts/bootstrap.sh
-     ```
-   - Verify group memberships (`groups` should include `docker`, `video`, `render`; run `newgrp docker` or log out/in if needed).
-   - Verify `/dev/dri/renderD128` and `vainfo` show Intel VA-API / QuickSync working.
-2. **Stabilize Addressing (Static LAN IP + Tailscale)**
-   - Set a **DHCP Reservation** in the home router for the Beelink's Wi-Fi MAC address (IP shifted from `.118` to `.117` on reboot).
-   - Install and authenticate **Tailscale**:
-     ```bash
-     curl -fsSL https://tailscale.com/install.sh | sh
-     sudo tailscale up
-     ```
-   - Disable **Key Expiry** for `bodega` in the Tailscale Admin Console.
-3. **Configure & Launch the Docker Media Stack**
-   - Copy `docker/.env.example` → `docker/.env`
-   - Fill in `PUID`, `PGID`, `RENDER_GID` (`getent group render | cut -d: -f3`), `TZ`, and a strong `DB_PASSWORD` for Immich
-   - Run `docker compose up -d` inside `docker/`
-4. **Post-Launch App Setup**
-   - **Jellyfin (`:8096`):** Add `/data/movies`, `/data/tv`, `/data/music`; enable **Intel QuickSync (QSV)** (or VAAPI) in *Dashboard → Playback → Transcoding* — N150 supports H.264, HEVC 10-bit, VP9 10-bit, **and hardware AV1 decode**, plus HDR tone mapping.
-   - **Navidrome (`:4533`):** Create admin account and drop music into `/srv/media/music`.
-   - **Immich (`:2283`):** Register admin account and point mobile app to `http://<tailscale-ip>:2283/api`.
-5. **Shell Aliases & Dev/AI Workbench**
-   - Add Bodega shell aliases from `docs/05-maintenance-and-notes.md` to `~/.bashrc`.
+1. **Stabilize Addressing & Tailscale Hygiene**
+   - Set a **DHCP Reservation** in the home router for the Beelink's Wi-Fi MAC address (if not already done).
+   - Disable **Key Expiry** for `bodega` in the Tailscale Admin Console (if not already done).
+2. **Finish Post-Launch App Setup**
+   - **Jellyfin (`:8096`):** Complete setup wizard, add `/data/movies`, `/data/tv`, `/data/music`, and enable **Intel QuickSync (QSV)** (or VAAPI) in *Dashboard → Playback → Transcoding* — N150 supports H.264, HEVC 10-bit, VP9 10-bit, **and hardware AV1 decode**, plus HDR tone mapping.
+   - **Navidrome (`:4533`):** *(Optional)* Create admin account and drop music into `/srv/media/music` (or stop the container if unused).
+3. **Shell Aliases, Dev/AI Workbench & Backups**
+   - Add Bodega shell aliases from `docs/05-maintenance-and-notes.md` to `~/.bashrc` (see also `docs/cheatsheet.md`).
    - Set up `uv`, `nvm`, Playwright, and `systemd --user` linger per `docs/04-dev-and-ai-projects.md`.
+   - Set up periodic backups for `/srv/photos` and `/srv/docker`.
 
 ---
 

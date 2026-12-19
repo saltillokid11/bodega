@@ -13,13 +13,15 @@ Quick-reference commands for managing your **Bodega** home server (`~/dev/bodega
 - [x] User groups refreshed (`docker`, `video`, `render`)
 - [x] Tailscale installed and connected on `bodega`, iPhone, and laptop
 - [x] `docker/.env` configured (`PUID=1000`, `PGID=1000`, `RENDER_GID=992`, generated `DB_PASSWORD`)
-- [x] Docker stack launched (`jellyfin`, `navidrome`, `immich-server`, `immich-machine-learning`, `immich-redis`, `immich-postgres`)
+- [x] Docker stack launched (`jellyfin`, `navidrome`, `komga`, `immich-server`, `immich-machine-learning`, `immich-redis`, `immich-postgres`)
 - [x] Immich web UI & iPhone app connected over Tailscale
+- [x] Navidrome music library organized & tagged (`/mnt/t2/MUSIC` via `beets`) and rescanned
+- [x] Komga container deployed (`:25600`, `/mnt/t2/COMICS`)
 
 ### Pending
 - [ ] **Tailscale:** Disable **Key Expiry** for `bodega` in the [Tailscale Admin Console](https://login.tailscale.com/admin/machines) (if not done yet)
 - [ ] **Jellyfin:** Complete initial setup wizard, add libraries (`/data/movies`, `/data/tv`, `/data/music`), and enable Intel QuickSync hardware transcoding (*Dashboard → Playback → Transcoding*)
-- [ ] **Navidrome** *(optional)*: Create admin account and add music to `/srv/media/music` (or stop the container if unused)
+- [ ] **Komga (`:25600`):** Finish initial library scan & mobile app setup, and optionally allow port `25600/tcp` on LAN in UFW
 - [ ] **Shell Aliases:** Add Bodega shortcuts to `~/.bashrc` (see [05-maintenance-and-notes.md](05-maintenance-and-notes.md#3-handy-shell-aliases-bashrc))
 - [ ] **Dev & AI Workbench** *(optional)*: Set up Remote-SSH, `uv`, `nvm`, Playwright, and `systemd --user` services ([04-dev-and-ai-projects.md](04-dev-and-ai-projects.md))
 - [ ] **Backups:** Set up periodic backups for `/srv/photos` and `/srv/docker`
@@ -30,8 +32,9 @@ Quick-reference commands for managing your **Bodega** home server (`~/dev/bodega
 
 | Service | Port | URL (MagicDNS over Tailscale) | Host Media/Data Path |
 | :--- | :--- | :--- | :--- |
-| **Jellyfin** | `8096` | `http://bodega:8096` | `/srv/media/{movies,tv,music}` |
-| **Navidrome** | `4533` | `http://bodega:4533` | `/srv/media/music` |
+| **Jellyfin** | `8096` | `http://bodega:8096` | `/mnt/t2/{VIDEOS,MUSIC}`, `/mnt/toshiba/VIDEOS/Home Videos` |
+| **Navidrome** | `4533` | `http://bodega:4533` | `/mnt/t2/MUSIC` |
+| **Komga** | `25600` | `http://bodega:25600` *(OPDS: `.../opds/v1.2/catalog`)* | `/mnt/t2/COMICS` |
 | **Immich** | `2283` | `http://bodega:2283` *(app: `.../api`)* | `/srv/photos` |
 
 Find your current IPs anytime:
@@ -63,15 +66,16 @@ docker compose up -d
 docker compose stop
 docker compose restart
 
-# Start / stop / restart a single service (jellyfin, navidrome, immich-server)
+# Start / stop / restart a single service (jellyfin, navidrome, komga, immich-server)
 docker compose up -d jellyfin
 docker compose stop navidrome
-docker compose restart immich-server
+docker compose restart komga
 
 # Tail live logs (Ctrl+C to exit)
 docker compose logs -f jellyfin
 docker compose logs -f immich-server
 docker compose logs -f navidrome
+docker compose logs -f komga
 
 # Update all container images cleanly
 docker compose pull && docker compose up -d && docker image prune -f
@@ -137,6 +141,13 @@ sudo intel_gpu_top
 
 # Check SSD SMART health (replace device if SATA, e.g. /dev/sda)
 sudo smartctl -a /dev/nvme0n1
+
+# Remount external exFAT USB drives with tanner (uid=1000,gid=1000) permissions
+sudo umount /mnt/toshiba && sudo mount -o uid=1000,gid=1000 /dev/sdc1 /mnt/toshiba
+sudo umount /mnt/t2 && sudo mount -o uid=1000,gid=1000 /dev/sdb1 /mnt/t2
+
+# Reload systemd units after editing /etc/fstab
+sudo systemctl daemon-reload
 ```
 
 ---
@@ -156,6 +167,17 @@ docker exec -t immich_postgres pg_dumpall -c -U postgres | gzip > /srv/docker/im
 # Sync critical configs & photos to an external drive mounted at /mnt/backup
 rsync -avh --delete /srv/docker/ /mnt/backup/docker/
 rsync -avh --delete /srv/photos/ /mnt/backup/photos/
+
+# Mirror Toshiba Photos & Photos Taty to Seagate T2 (keeps Photos Luis on Toshiba only)
+rsync -rt --modify-window=2 --delete --exclude='._*' --exclude='.DS_Store' --exclude='Thumbs.db' --stats "/mnt/toshiba/Photos/" "/mnt/t2/Photos/"
+rsync -rt --modify-window=2 --delete --exclude='._*' --exclude='.DS_Store' --exclude='Thumbs.db' --stats "/mnt/toshiba/Photos Taty/" "/mnt/t2/Photos Taty/"
+
+# Import new music albums into /mnt/t2/MUSIC via beets (tags, cover art, flat Artist/Album layout)
+beet import /path/to/new-albums
+beet stats
+
+# Trigger a full Navidrome library rescan
+docker exec navidrome /app/navidrome scan -f
 ```
 
 ---

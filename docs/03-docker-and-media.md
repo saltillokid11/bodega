@@ -1,8 +1,9 @@
-# 03. Docker, Intel QuickSync & Media Stack (Jellyfin, Music, Photos)
+# 03. Docker, Intel QuickSync & Media Stack (Jellyfin, Music, Comics, Photos)
 
 This guide covers setting up **Docker Engine**, enabling **hardware-accelerated video transcoding** (Intel QuickSync / VA-API), and launching your media containers:
 - **Jellyfin** (Movies, TV Shows, & Optionally Music/Live TV)
 - **Navidrome** (Dedicated Spotify/Subsonic-like Music Server)
+- **Komga** (Self-hosted Comics, Manga & Ebook Server — `cbz`, `cbr`, `pdf`, `epub`, OPDS)
 - **Immich** (Self-hosted Google Photos replacement with local AI search & mobile auto-backup)
 
 ---
@@ -67,7 +68,7 @@ Create a clean, unified storage hierarchy under `/srv`:
 ```bash
 sudo mkdir -p /srv/media/{movies,tv,music,books}
 sudo mkdir -p /srv/photos
-sudo mkdir -p /srv/docker/{jellyfin,navidrome,immich-db}
+sudo mkdir -p /srv/docker/{jellyfin,navidrome,komga,immich-db}
 sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 ```
 
@@ -78,6 +79,7 @@ sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 │   │   ├── config/
 │   │   └── cache/
 │   ├── navidrome/
+│   ├── komga/
 │   └── immich-db/
 ├── media/                   # Media library files
 │   ├── movies/
@@ -134,3 +136,13 @@ sudo chown -R $USER:$USER /srv/media /srv/photos /srv/docker
 2. Install the **Immich Mobile App** (iOS / Android).
 3. Set the Server Endpoint URL to `http://<TAILSCALE_IP>:2283/api` (or local LAN IP) and enable automatic background camera roll backup.
 4. Immich's machine learning container will run locally on your server to index faces and allow natural language CLIP search (e.g., *"dog on the beach at sunset"*).
+
+### D. Komga Comics & Ebooks Server (`http://<SERVER_IP>:25600`)
+1. Open `http://<SERVER_IP>:25600` and create your admin account.
+2. Add a library pointing to `/data/comics` (mapped from your host comics folder, e.g., `/mnt/t2/COMICS`).
+3. **Folder Structure:** Place each comic run or book series in its own subfolder (e.g., `Series Name (Year)/issue001.cbz`) — Komga treats every folder containing files as a distinct Series. Use **Collections** in the Komga UI to group related runs together.
+4. **Mobile & Reader Apps:** Connect over Tailscale or LAN using:
+   - **Panels** (iOS/iPadOS — native Komga integration for `cbz`/`cbr`/`pdf`, offline downloads & progress sync)
+   - **Tachimanga** (iOS) or **Mihon** (Android)
+   - **OPDS Apps** (e.g., Cantook, MapleRead) via `http://<SERVER_IP>:25600/opds/v1.2/catalog`
+   - **Web / Safari PWA** (supports `cbz`, `cbr`, `pdf`, and `epub` natively)

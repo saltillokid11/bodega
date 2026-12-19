@@ -33,8 +33,10 @@
   - Completed `scripts/bootstrap.sh` (packages, sleep masking, Docker Engine + Compose, `/srv` directories, OpenSSH hardening, UFW, Fail2Ban)
   - Verified group memberships (`docker`, `video`, `render`) and `/dev/dri/renderD128` (`RENDER_GID=992`)
   - Installed and authenticated **Tailscale** on `bodega`, iPhone, and laptop
-  - Configured `docker/.env` and launched all 6 containers (`jellyfin`, `navidrome`, `immich-server`, `immich-machine-learning`, `immich-redis`, `immich-postgres`)
+  - Configured `docker/.env` and launched all 7 containers (`jellyfin`, `navidrome`, `komga`, `immich-server`, `immich-machine-learning`, `immich-redis`, `immich-postgres`)
   - Completed **Immich** web UI and iPhone app setup over Tailscale
+  - Organized & tagged `/mnt/t2/MUSIC` with `beets` and completed **Navidrome** library rescan
+  - Deployed **Komga** (`:25600`) mapped to `/mnt/t2/COMICS`
 
 ---
 
@@ -45,7 +47,7 @@
    - Disable **Key Expiry** for `bodega` in the Tailscale Admin Console (if not already done).
 2. **Finish Post-Launch App Setup**
    - **Jellyfin (`:8096`):** Complete setup wizard, add `/data/movies`, `/data/tv`, `/data/music`, and enable **Intel QuickSync (QSV)** (or VAAPI) in *Dashboard → Playback → Transcoding* — N150 supports H.264, HEVC 10-bit, VP9 10-bit, **and hardware AV1 decode**, plus HDR tone mapping.
-   - **Navidrome (`:4533`):** *(Optional)* Create admin account and drop music into `/srv/media/music` (or stop the container if unused).
+   - **Komga (`:25600`):** Complete library scan & mobile reader setup (Panels/OPDS), and optionally allow `25600/tcp` on LAN in UFW.
 3. **Shell Aliases, Dev/AI Workbench & Backups**
    - Add Bodega shell aliases from `docs/05-maintenance-and-notes.md` to `~/.bashrc` (see also `docs/cheatsheet.md`).
    - Set up `uv`, `nvm`, Playwright, and `systemd --user` linger per `docs/04-dev-and-ai-projects.md`.

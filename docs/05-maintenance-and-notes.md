@@ -15,8 +15,9 @@ Use this document to track ongoing maintenance commands, IP addresses, disk heal
 | **Tailscale IPv4** | `100.X.Y.Z` | Accessible from anywhere via Tailscale |
 | **SSH** | `port 22` | Key-only auth (`PubkeyAuthentication yes`, no password) |
 | **Jellyfin** | `http://homeserver:8096` | Movies & TV (QuickSync `/dev/dri/renderD128`) |
-| **Navidrome** | `http://homeserver:4533` | Music streaming server (Subsonic API) |
-| **Immich** | `http://homeserver:2283` | Photo & video backup + AI search |
+| **Navidrome** | `http://bodega:4533` | Music streaming server (Subsonic API) |
+| **Komga** | `http://bodega:25600` | Comics, manga & ebooks (`cbz`/`cbr`/`pdf`/`epub`, OPDS) |
+| **Immich** | `http://bodega:2283` | Photo & video backup + AI search |
 | **XRDP (XFCE GUI)** | `homeserver:3389` | Optional remote desktop into XFCE |
 
 ---
@@ -101,6 +102,13 @@ alias navistop='docker compose -f "$BODEGA_COMPOSE" stop navidrome'
 alias navirestart='docker compose -f "$BODEGA_COMPOSE" restart navidrome'
 alias navilogs='docker compose -f "$BODEGA_COMPOSE" logs -f navidrome'
 
+# --- Komga (Comics & Ebooks) ---
+alias komgastatus='docker compose -f "$BODEGA_COMPOSE" ps komga'
+alias komgastart='docker compose -f "$BODEGA_COMPOSE" up -d komga'
+alias komgastop='docker compose -f "$BODEGA_COMPOSE" stop komga'
+alias komgarestart='docker compose -f "$BODEGA_COMPOSE" restart komga'
+alias komgalogs='docker compose -f "$BODEGA_COMPOSE" logs -f komga'
+
 # --- Immich (Photos & Videos) ---
 alias immichstatus='docker compose -f "$BODEGA_COMPOSE" ps immich-server immich-machine-learning immich-redis immich-postgres'
 alias immichstart='docker compose -f "$BODEGA_COMPOSE" up -d immich-server immich-machine-learning immich-redis immich-postgres'
@@ -137,7 +145,7 @@ source ~/.bashrc
 
 Even with a reliable SSD, hardware can fail. Protect two critical areas:
 1. **`/srv/photos` & `/srv/docker/immich-db`** (Irreplaceable personal photos)
-2. **`/srv/docker`** (Jellyfin/Navidrome databases & configs)
+2. **`/srv/docker`** (Jellyfin, Navidrome, and Komga databases & configs)
 
 ### Recommended Automated Backup (`restic` or `rsync`)
 Plug an external USB 3.0 hard drive into your server (e.g., mounted at `/mnt/backup`) or back up to Backblaze B2 / Rclone:

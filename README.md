@@ -32,6 +32,7 @@
 | **OS & Desktop** | Debian 13 (Trixie) + XFCE | Stable Linux base with a lightweight GUI (run headless or connect remotely via XRDP) |
 | **Movies & TV** | [Jellyfin](https://jellyfin.org/) (`:8096`) | Self-hosted media streaming with Intel QuickSync hardware transcoding |
 | **Music** | [Navidrome](https://www.navidrome.org/) (`:4533`) | Fast, lightweight Subsonic-compatible music streaming server |
+| **Comics & Ebooks** | [Komga](https://komga.org/) (`:25600`) | Self-hosted comics, manga & ebook server (`cbz`, `cbr`, `pdf`, `epub`, OPDS) |
 | **Photos & Videos** | [Immich](https://immich.app/) (`:2283`) | Self-hosted Google Photos replacement with mobile auto-backup & local AI search |
 | **Remote Access** | [Tailscale](https://tailscale.com/) + Hardened OpenSSH | Encrypted WireGuard mesh VPN & key-only SSH — **no router port forwarding required** |
 | **Security** | UFW + Fail2Ban + Unattended Upgrades | LAN/Tailscale-only firewall, brute-force protection, and automatic security patches |
@@ -95,7 +96,8 @@ Once containers are healthy, visit them from your local network or over Tailscal
 | Service | URL | Notes |
 | :--- | :--- | :--- |
 | **Jellyfin** | `http://<server-ip>:8096` | Enable Intel QuickSync (QSV/VAAPI) in *Dashboard → Playback → Transcoding* |
-| **Navidrome** | `http://<server-ip>:4533` | Drop music files into `/srv/media/music` |
+| **Navidrome** | `http://<server-ip>:4533` | Drop music files into `/mnt/t2/MUSIC` |
+| **Komga** | `http://<server-ip>:25600` | Drop comics/ebooks into `/mnt/t2/COMICS` (connect via Panels or OPDS) |
 | **Immich** | `http://<server-ip>:2283` | Point the Immich mobile app at `http://<tailscale-ip>:2283/api` |
 
 ---
@@ -132,10 +134,11 @@ Setting up from scratch? Follow the guides in [`docs/`](docs/) in order:
 - [ ] **Phase 4: Docker & Media Stack** ([`docs/03-docker-and-media.md`](docs/03-docker-and-media.md))
   - [x] Install Docker Engine & Compose plugin
   - [x] Verify `/dev/dri/renderD128` permissions and set `RENDER_GID` in `docker/.env`
-  - [x] Launch Jellyfin, Navidrome, and Immich with `docker compose up -d`
+  - [x] Launch Jellyfin, Navidrome, Komga, and Immich with `docker compose up -d`
   - [x] Complete Immich web & mobile app setup over Tailscale
   - [ ] Complete Jellyfin setup wizard, media libraries, and Intel QuickSync transcoding
-  - [ ] Complete Navidrome setup *(optional)*
+  - [ ] Complete Komga setup (admin account & `/data/comics` library)
+  - [x] Complete Navidrome music library setup (`/mnt/t2/MUSIC` via `beets`)
 - [ ] **Phase 5: Dev & AI Workbench** ([`docs/04-dev-and-ai-projects.md`](docs/04-dev-and-ai-projects.md))
   - [ ] Configure Remote-SSH from your editor (VS Code / Cursor / Antigravity)
   - [ ] Install `uv`, `nvm`, and Playwright dependencies
@@ -172,6 +175,11 @@ alias jellylogs='docker compose -f "$BODEGA_COMPOSE" logs -f jellyfin'
 alias navistatus='docker compose -f "$BODEGA_COMPOSE" ps navidrome'
 alias navistart='docker compose -f "$BODEGA_COMPOSE" up -d navidrome'
 alias navistop='docker compose -f "$BODEGA_COMPOSE" stop navidrome'
+
+# Komga
+alias komgastatus='docker compose -f "$BODEGA_COMPOSE" ps komga'
+alias komgastart='docker compose -f "$BODEGA_COMPOSE" up -d komga'
+alias komgastop='docker compose -f "$BODEGA_COMPOSE" stop komga'
 
 # Immich
 alias immichstatus='docker compose -f "$BODEGA_COMPOSE" ps immich-server immich-machine-learning immich-redis immich-postgres'
@@ -220,7 +228,7 @@ bodega/
 │   └── bodega-logo.svg                # Bodega project logo
 ├── docker/
 │   ├── .env.example                   # Environment variable template (copy to .env)
-│   └── docker-compose.yml             # Jellyfin, Navidrome, and Immich stack
+│   └── docker-compose.yml             # Jellyfin, Navidrome, Komga, and Immich stack
 ├── docs/
 │   ├── 01-os-installation.md          # BIOS prep, Debian 13 + XFCE install, power settings
 │   ├── 02-ssh-and-remote-access.md    # SSH keys, sshd hardening, Tailscale VPN, UFW & Fail2Ban
